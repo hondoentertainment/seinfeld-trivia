@@ -4,6 +4,23 @@ All notable changes to **Yada yada trivia** are documented here.
 
 ## [Unreleased]
 
+### Question quality
+- Questions are filtered when they load: sentence fragments, stage directions, garbled credits and unanswerable
+  question types are gone, which leaves about 1,300 of the 4,500 extracted questions
+- 60 new hand-written questions about famous plots and catchphrases
+- Timeline questions rewritten as “Which season?” and “Which aired first?”
+- Answers are spread evenly across A to D
+- The daily puzzle mixes dialogue, plots, timeline and credits. Puzzles for past dates differ from before
+- The episode line no longer gives away “which season” answers
+
+### Fixed
+- The dark page background never rendered, so the title and footer were cream on white
+- “Cast ledger” was offered with 354 questions but had none
+
+### Changed
+- Shorter home page with the daily puzzle first; plainer wording throughout
+- After a wrong answer the quiz waits instead of moving on after a second
+
 ### Added
 - Dynamic daily share OG images via `/api/og` (Vercel Edge)
 - Display name for share text; “Challenge a friend” on daily results

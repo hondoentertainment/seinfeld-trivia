@@ -23,6 +23,21 @@ export function episodeQuizItems(ep: import("./types").EpisodeBundle): import(".
   }));
 }
 
+const MIN_EPISODE_ROUND = 8;
+
+/** An episode's own questions, topped up from the same season when the episode has only a few. */
+export function episodeRound(
+  ep: import("./types").EpisodeBundle,
+  episodes: import("./types").EpisodeBundle[],
+  rng: () => number,
+): import("./types").QuizItem[] {
+  const own = episodeQuizItems(ep);
+  if (own.length >= MIN_EPISODE_ROUND) return own;
+  const season = Math.max(1, ep.season);
+  const others = episodes.filter((e) => e.season === season && e.seriesIndex !== ep.seriesIndex);
+  return [...own, ...marathonQuizItems(others, MIN_EPISODE_ROUND - own.length, rng)];
+}
+
 export function buildFullQuizPool(episodes: import("./types").EpisodeBundle[]): import("./types").QuizItem[] {
   const pool: import("./types").QuizItem[] = [];
   for (const ep of episodes) {
@@ -78,6 +93,13 @@ export function marathonForTypes(
   return marathonQuizItemsWhere(episodes, count, rng, (qi) => set.has(qi.question.type));
 }
 
+/** Share of the daily puzzle per kind of question; lines of dialogue fill the rest. */
+const DAILY_MIX: readonly { types: readonly string[]; share: number }[] = [
+  { types: ["storyline", "running_gag", "internet_series"], share: 5 / 15 },
+  { types: ["meta_season", "meta_airdate"], share: 2 / 15 },
+  { types: ["written_by", "directed_by"], share: 1 / 15 },
+];
+
 /** Deterministic for a calendar day in UTC — same questions for everyone worldwide. */
 export function dailyChallengeQuizItems(
   episodes: import("./types").EpisodeBundle[],
@@ -85,10 +107,26 @@ export function dailyChallengeQuizItems(
   count: number,
 ): import("./types").QuizItem[] {
   const pool = buildFullQuizPool(episodes);
-  const seed = hashStringToSeed(`seinfeld-trivia-daily|v1|${dateKeyUtc}`);
+  const seed = hashStringToSeed(`seinfeld-trivia-daily|v2|${dateKeyUtc}`);
   const rng = mulberry32(seed);
   shuffleInPlace(pool, rng);
-  return pool.slice(0, Math.min(count, pool.length));
+
+  const picked = new Set<import("./types").QuizItem>();
+  for (const { types, share } of DAILY_MIX) {
+    pool
+      .filter((item) => types.includes(item.question.type))
+      .slice(0, Math.round(share * count))
+      .forEach((item) => picked.add(item));
+  }
+  for (const item of pool) {
+    if (picked.size >= Math.min(count, pool.length)) break;
+    if (item.question.type === "who_said") picked.add(item);
+  }
+  for (const item of pool) {
+    if (picked.size >= Math.min(count, pool.length)) break;
+    picked.add(item);
+  }
+  return shuffleInPlace([...picked], rng);
 }
 
 /** Every script-derived prompt in original series order (Pilot → finale). */

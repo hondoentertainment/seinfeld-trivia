@@ -8,6 +8,9 @@ This repository is a Vite + React SPA with a bundled JSON trivia corpus (`data/t
 - Extend or fix **question types** in the generator, `src/lib/triviaQuality.ts`, and tests in `src/triviaQuality.test.ts`.
 - **Do not** hand-edit `all-episodes.json` without running normalizers—prefer fixing the generator.
 
+- `src/lib/curateCorpus.ts` decides which extracted questions reach players. After changing it, or any data, run `npm run corpus-summary` and update `src/lib/corpusSummary.ts`; a test compares them.
+- Hand-written questions live in `src/classicTrivia.ts`.
+
 **Outputs:** higher signal prompts, fewer parse artifacts, updated `corpusSummary` counts.
 
 ## 2. Game logic & fairness (`src/shuffle.ts`, `src/types.ts`, tests)

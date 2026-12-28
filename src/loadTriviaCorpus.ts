@@ -1,4 +1,5 @@
 import type { EpisodeBundle } from "./types";
+import { curateEpisodes } from "./lib/curateCorpus";
 import { withSupplementalTrivia } from "./supplementalTrivia";
 
 const SEASON_SHARD_IDS = Array.from({ length: 10 }, (_, i) =>
@@ -22,7 +23,7 @@ async function loadSeasonShards(): Promise<EpisodeBundle[]> {
 /** Async chunk so the initial JS bundle stays small; safe to call many times. */
 export async function loadEpisodes(): Promise<EpisodeBundle[]> {
   if (cache) return cache;
-  cache = withSupplementalTrivia(await loadSeasonShards());
+  cache = curateEpisodes(withSupplementalTrivia(await loadSeasonShards()));
   return cache;
 }
 

@@ -15,6 +15,7 @@
     "generate-trivia": "node scripts/generate-trivia-from-scripts.mjs",
     "normalize-data": "tsx scripts/normalize-data.ts",
     "generate-seo": "node scripts/generate-seo-landings.mjs",
+    "corpus-summary": "tsx scripts/corpus-summary.ts",
     "sample-quality": "tsx scripts/sample-quality.ts"
   },
   "dependencies": {

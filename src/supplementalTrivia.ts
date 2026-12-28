@@ -1,3 +1,4 @@
+import { classicQuestions } from "./classicTrivia";
 import type { EpisodeBundle, TriviaQuestion } from "./types";
 
 const INTERNET_SOURCE = {
@@ -118,28 +119,28 @@ const SUPPLEMENTAL_QUESTIONS: TriviaQuestion[] = [
   {
     id: 13,
     type: "running_gag",
-    question: "Which phrase does George's father Frank shout during his relaxation regimen?",
-    options: ["Serenity now", "Yada yada yada", "Not that there's anything wrong with that", "These pretzels are making me thirsty"],
+    question: "Which line does Kramer rehearse for his part in a Woody Allen movie?",
+    options: ["“These pretzels are making me thirsty.”", "“No soup for you!”", "“I’m out!”", "“Not that there’s anything wrong with that.”"],
     correctIndex: 0,
-    answer: "Serenity now",
+    answer: "“These pretzels are making me thirsty.”",
     ...INTERNET_SOURCE,
   },
   {
     id: 14,
     type: "running_gag",
-    question: "Which soup vendor's catchphrase is “No soup for you!”?",
-    options: ["The Soup Nazi", "Poppie", "The Maestro", "Babu Bhatt"],
+    question: "What does Jerry add after denying to a reporter that he and George are a couple?",
+    options: ["“Not that there’s anything wrong with that.”", "“Yada yada yada.”", "“It’s a Festivus miracle!”", "“That’s gold, Jerry!”"],
     correctIndex: 0,
-    answer: "The Soup Nazi",
+    answer: "“Not that there’s anything wrong with that.”",
     ...INTERNET_SOURCE,
   },
   {
     id: 15,
     type: "running_gag",
-    question: "Newman and Jerry often greet each other with which hostile line?",
-    options: ["Hello, Newman", "Serenity now", "Master of your domain", "Bosco"],
+    question: "How does Jerry usually greet his nemesis from down the hall?",
+    options: ["“Hello, Newman.”", "“Serenity now!”", "“Giddy-up.”", "“These pretzels are making me thirsty.”"],
     correctIndex: 0,
-    answer: "Hello, Newman",
+    answer: "“Hello, Newman.”",
     ...INTERNET_SOURCE,
   },
 ];
@@ -147,12 +148,12 @@ const SUPPLEMENTAL_QUESTIONS: TriviaQuestion[] = [
 export const SUPPLEMENTAL_EPISODE: EpisodeBundle = {
   seriesIndex: 1000,
   season: 10,
-  title: "Internet-sourced Seinfeld trivia",
+  title: "Fan classics",
   airDate: "Supplemental",
   primarySource: INTERNET_SOURCE.sourceUrl,
   indexSource: INTERNET_SOURCE.sourceUrl,
   generatedAt: "curated",
-  questions: SUPPLEMENTAL_QUESTIONS,
+  questions: [...SUPPLEMENTAL_QUESTIONS, ...classicQuestions(SUPPLEMENTAL_QUESTIONS.length + 1)],
 };
 
 export function withSupplementalTrivia(episodes: EpisodeBundle[]): EpisodeBundle[] {

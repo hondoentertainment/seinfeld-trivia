@@ -148,13 +148,13 @@ export default function ResultsPane({
           {correctCt}&nbsp;<span style={{ opacity: 0.45 }}>/</span> {items.length}
         </p>
         <p className="card-muted session-accuracy-meta">
-          Accuracy {accuracyPct}% on answered cards
+          Accuracy {accuracyPct}%
           {skipped ? ` (${skipped} not reached).` : "."}
         </p>
         <p className="card-muted">
           {wrongCt ? `${wrongCt} missed. ` : null}
           {skipped ? `${skipped} unanswered. ` : null}
-          {correctCt === items.length ? "Master of your domain." : "Serenity now—try again sometime."}
+          {correctCt === items.length ? "Master of your domain." : "Serenity now."}
         </p>
 
         {run.mode === "daily" && dailySnapshot ? (
@@ -185,11 +185,11 @@ export default function ResultsPane({
           </div>
           {hasMisses ? (
             <button type="button" className="btn btn-teal" onClick={onRetryMisses}>
-              Drill misses only ({wrongCt})
+              Retry the {wrongCt} you missed
             </button>
           ) : (
             <span className="card-muted" style={{ fontSize: "0.85rem" }}>
-              Clean sweep—no misses to drill.
+              Nothing missed.
             </span>
           )}
         </div>
@@ -197,7 +197,7 @@ export default function ResultsPane({
         {typeRows.length > 0 ? (
           <div className="session-breakdown" style={{ marginTop: "1.15rem" }}>
             <h3 className="episode-meta" id="session-type-heading">
-              This run by archetype
+              By question type
             </h3>
             <div className="table-wrap" style={{ marginTop: "0.5rem" }}>
               <table className="data-sheet" aria-labelledby="session-type-heading">
@@ -265,8 +265,8 @@ export default function ResultsPane({
                 if (!rec || rec.correct) return null;
                 return (
                   <li key={`${item.episode.seriesIndex}-${i}-${item.question.id}`}>
-                    → {item.question.question.slice(0, 120)}
-                    … <strong>Answer:</strong> {item.question.options[item.question.correctIndex]}{" "}
+                    → {item.question.question}{" "}
+                    <strong>Answer:</strong> {item.question.options[item.question.correctIndex]}{" "}
                     <a
                       href={item.episode.primarySource}
                       target="_blank"

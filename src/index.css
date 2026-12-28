@@ -33,7 +33,8 @@ body {
   font-family: var(--font-body);
   font-weight: 500;
   color: var(--cream);
-  background: var(--bg-deep)
+  background-color: var(--bg-deep);
+  background-image:
     radial-gradient(1200px 800px at 12% -10%, rgba(201, 76, 76, 0.25), transparent),
     radial-gradient(900px 600px at 90% 20%, rgba(31, 111, 120, 0.28), transparent),
     radial-gradient(700px 500px at 50% 100%, rgba(201, 162, 39, 0.12), transparent),
@@ -822,7 +823,7 @@ kbd.key-hint {
 .site-footer {
   margin-top: 3rem;
   text-align: center;
-  opacity: 0.68;
+  color: rgba(247, 242, 233, 0.75);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -917,4 +918,92 @@ kbd.key-hint {
   .reveal-actions .btn-teal {
     outline: 2px solid CanvasText;
   }
+}
+
+/* Home */
+.daily-hero {
+  text-align: center;
+  padding-block: clamp(1.4rem, 5vw, 2.25rem);
+}
+
+.daily-hero .daily-date {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.daily-hero h2 {
+  margin: 0.35rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+}
+
+.daily-hero .btn {
+  min-width: min(100%, 16rem);
+  margin-top: 0.85rem;
+  font-size: 1.05rem;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.mode-card small {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.more-modes summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.more-modes summary::before {
+  content: "▸";
+  margin-right: 0.5rem;
+  color: var(--accent);
+}
+
+.more-modes[open] summary::before {
+  content: "▾";
+}
+
+.length-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.pwa-update-bar .btn-ghost-light,
+.pwa-install-bar .btn-ghost-light {
+  background: rgba(247, 242, 233, 0.14);
+  color: var(--cream);
+}
+
+.quiz-meta-tools {
+  margin-top: 1.25rem;
+}
+
+.question-type-chip {
+  margin-top: 0.85rem;
 }
