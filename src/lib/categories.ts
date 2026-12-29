@@ -1,4 +1,4 @@
-/** Curated “encyclopedic” buckets so users can grind every angle of the dataset */
+/** The topics offered on the home screen. Every playable question type belongs to exactly one. */
 export type CategoryGroup = {
   id: string;
   label: string;
@@ -7,52 +7,26 @@ export type CategoryGroup = {
 };
 
 export const CATEGORY_GROUPS: readonly CategoryGroup[] = [
+  { id: "dialogue", label: "Who said it?", subtitle: "Match the line to the character", types: ["who_said"] },
   {
-    id: "dialogue",
-    label: "Dialogue detectives",
-    subtitle: '“Who said it?” hooks & transcript completions',
-    types: ["who_said", "transcript_word"],
+    id: "classics",
+    label: "Plots and catchphrases",
+    subtitle: "Famous storylines, jobs, schemes and sayings",
+    types: ["storyline", "running_gag", "internet_series"],
   },
-  {
-    id: "episode_meta",
-    label: "Episode craft",
-    subtitle: "Credits, headings, titled moments",
-    types: ["title", "written_by", "directed_by"],
-  },
-  {
-    id: "world",
-    label: "On-screen geography",
-    subtitle: "Where the gang is standing or sitting",
-    types: ["scene_setting"],
-  },
-  {
-    id: "cast",
-    label: "Cast ledger",
-    subtitle: "Name-the-guest-energy prompts",
-    types: ["cast"],
-  },
-  {
-    id: "lore",
-    label: "Metatext chronology",
-    subtitle: "Airdates & series framing pulled from headings",
-    types: ["meta_series", "meta_series_alt", "meta_season", "meta_airdate", "internet_series", "running_gag"],
-  },
+  { id: "timeline", label: "Timeline", subtitle: "Which season, and which came first", types: ["meta_season", "meta_airdate"] },
+  { id: "credits", label: "Writers and directors", subtitle: "Who made each episode", types: ["written_by", "directed_by"] },
 ] as const;
 
 const TYPE_PRETTY: Record<string, string> = {
   who_said: "Who said it",
-  transcript_word: "Script keyword",
-  scene_setting: "Scene & setting",
+  storyline: "Storylines",
+  running_gag: "Running gags",
+  internet_series: "About the show",
+  meta_season: "Which season",
+  meta_airdate: "Which came first",
   written_by: "Written by",
   directed_by: "Directed by",
-  cast: "Cast & characters",
-  meta_series: "Series chronology",
-  meta_season: "Season meta",
-  meta_airdate: "Airdate meta",
-  meta_series_alt: "Series meta (alt)",
-  title: "Episode title cues",
-  internet_series: "Internet-sourced trivia",
-  running_gag: "Running gags & catchphrases",
 };
 
 export function readableTypeName(raw: string): string {

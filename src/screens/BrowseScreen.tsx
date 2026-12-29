@@ -34,7 +34,7 @@ export default function BrowseScreen({
             style={{ gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}
           >
             <button type="button" className="btn btn-ghost-light" onClick={goStats}>
-              Atlas
+              Question counts
             </button>
             <button type="button" className="btn btn-ghost-light" onClick={goHome}>
               Home
@@ -55,15 +55,15 @@ export default function BrowseScreen({
       </div>
       {isCorpusLoading && !episodes ? (
         <output className="card corpus-loading-status" aria-live="polite">
-          <span className="loading-wordmark">Loading episode catalogue</span>
-          <p className="card-muted">Fetching the full trivia archive…</p>
+          <span className="loading-wordmark">Loading episodes</span>
+          <p className="card-muted">One moment…</p>
         </output>
       ) : null}
       <div className="card stack">
         {!episodes ? (
-          <p className="card-muted">The episode catalogue will appear as soon as the archive is ready.</p>
+          <p className="card-muted">Episodes will appear in a moment.</p>
         ) : filteredBySeasonBrowse.length === 0 ? (
-          <p className="card-muted">No episodes match “{browseSearch.trim()}”—try loosening your filter.</p>
+          <p className="card-muted">No episodes match “{browseSearch.trim()}”. Try a shorter search.</p>
         ) : (
           filteredBySeasonBrowse.map(([season, seasonEps]) => (
             <details key={season} className="season-acc">

@@ -6,21 +6,21 @@ import { CATEGORY_GROUPS, readableTypeName } from "./lib/categories";
 import { buildCorpusBreakdown, countQuestionsForTypes } from "./lib/corpusStats";
 import { CORPUS_SUMMARY } from "./lib/corpusSummary";
 import { buildQuestionReportBody, githubNewIssueUrl, mailtoFeedbackUrl } from "./lib/questionFeedback";
-import { DisplayNameCard } from "./components/DisplayNameCard";
 import { PwaInstallPrompt } from "./components/PwaInstallPrompt";
-import { getDailyStreakSnapshot, isStreakAtRiskToday } from "./lib/dailyStreak";
+import { getDailyStreakSnapshot } from "./lib/dailyStreak";
 import { consumeEpisodeOrSeasonLaunch } from "./lib/launchRouter";
 import { parseLaunchIntent, stripLaunchQueryParams } from "./lib/launchQuery";
 import { prefetchTriviaCorpus } from "./lib/prefetchCorpus";
 import { parseDailyShareSearch, type DailySharePayload } from "./lib/shareLinks";
 import { applyDailyShareMeta, resetShareMeta } from "./lib/shareMeta";
 import { loadEpisodes } from "./loadTriviaCorpus";
-import { marathonStyleUi, quizUiStrings } from "./quizLabels";
+import { quizUiStrings } from "./quizLabels";
 import { readQuestionsReviewed, writeQuestionsReviewed } from "./lib/questionsReviewedStorage";
 import { seasonTitle } from "./lib/seasonTitle";
+import { HomeScreen } from "./screens/HomeScreen";
 import {
   dailyChallengeQuizItems,
-  episodeQuizItems,
+  episodeRound,
   marathonForSeason,
   marathonForTypes,
   marathonQuizItems,
@@ -152,6 +152,9 @@ function utcCalendarKey(d = new Date()) {
 
 const DAILY_COUNT = 15;
 
+/** The episode line above these questions would answer them, so it waits for the reveal. */
+const HEADER_GIVES_ANSWER = new Set(["meta_season", "meta_airdate"]);
+
 function documentTitleForScreen(screen: GameScreen, inQuiz: boolean): string {
   const base = "Yada yada trivia";
   if (inQuiz) return `Quiz · ${base}`;
@@ -161,11 +164,11 @@ function documentTitleForScreen(screen: GameScreen, inQuiz: boolean): string {
     case "about":
       return `About · ${base}`;
     case "trust":
-      return `Trust & sources · ${base}`;
+      return `Sources · ${base}`;
     case "browse":
-      return `Episode catalog · ${base}`;
+      return `Episodes · ${base}`;
     case "stats":
-      return `Corpus atlas · ${base}`;
+      return `Question counts · ${base}`;
     case "quiz":
       return `Quiz · ${base}`;
     case "results":
@@ -343,16 +346,10 @@ export function App() {
 
   const corpus = useMemo(() => (episodes ? buildCorpusBreakdown(episodes) : CORPUS_SUMMARY), [episodes]);
 
-  const coverageGaps = useMemo(() => {
-    if (!corpus) return [];
-    const covered = new Set(CATEGORY_GROUPS.flatMap((g) => [...g.types]));
-    return corpus.byType.filter((row) => !covered.has(row.type));
-  }, [corpus]);
-
   const startQuiz = useCallback(
     (items: QuizItem[], run: QuizRunConfig, enteredFromBrowse: boolean) => {
       if (items.length === 0) {
-        setNotice("No questions matched that setup—pick another arc.");
+        setNotice("No questions there yet. Try another topic.");
         return;
       }
       quizRunNonceRef.current += 1;
@@ -377,7 +374,7 @@ export function App() {
       switch (run.mode) {
         case "episode": {
           const ep = itemsRef[0]?.episode;
-          if (ep) startQuiz(episodeQuizItems(ep), { mode: "episode" }, enteredFromBrowse);
+          if (ep) startQuiz(episodeRound(ep, archive, Math.random), { mode: "episode" }, enteredFromBrowse);
           break;
         }
         case "marathon_random":
@@ -423,8 +420,8 @@ export function App() {
   const startRandomEpisode = async () => {
     const archive = await ensureEpisodes();
     if (!archive) return;
-    const ep = randomEpisode(archive, Math.random);
-    startQuiz(episodeQuizItems(ep), { mode: "episode" }, false);
+    const ep = randomEpisode(archive.filter((e) => e.season <= 9 && e.questions.length >= 6), Math.random);
+    startQuiz(episodeRound(ep, archive, Math.random), { mode: "episode" }, false);
   };
 
   const startMarathonSized = async (count: number) => {
@@ -498,20 +495,6 @@ export function App() {
     }, false);
   };
 
-  const startSingleTypeLens = async (typeKey: string, request: number) => {
-    const archive = await ensureEpisodes();
-    if (!archive) return;
-    const cap = corpus.byType.find((r) => r.type === typeKey)?.count ?? 0;
-    const count = Math.max(1, Math.min(request, cap));
-    startQuiz(marathonForTypes(archive, [typeKey], count, Math.random), {
-      mode: "categories",
-      categoryLabel: readableTypeName(typeKey),
-      categoryId: typeKey,
-      questionTypes: [typeKey],
-      count,
-    }, false);
-  };
-
   const startFullCorpus = async (order: "broadcast" | "shuffled") => {
     const archive = await ensureEpisodes();
     if (!archive) return;
@@ -528,7 +511,7 @@ export function App() {
     }
     setConfirm({
       title: "Start the full archive run?",
-      message: `This run includes all ${pool.length.toLocaleString()} script-derived prompts and can take multiple hours split across breaks.`,
+      message: `This run includes all ${pool.length.toLocaleString()} questions, takes hours, and can’t be paused.`,
       cancelLabel: "Not now",
       confirmLabel: "Start marathon",
       destructive: false,
@@ -568,14 +551,16 @@ export function App() {
     });
   }, []);
 
-  /** Auto-advance after reveal unless user prefers reduced motion (manual continue only). */
+  const lastAnswerCorrect = quiz ? (quiz.answers[quiz.index]?.correct ?? false) : false;
+
+  /** Auto-advance after a correct answer. A miss waits, so there is time to read the right one. */
   useEffect(() => {
-    if (!quiz || quiz.phase !== "reveal") return undefined;
+    if (!quiz || quiz.phase !== "reveal" || !lastAnswerCorrect) return undefined;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) return undefined;
     const t = window.setTimeout(advanceReveal, 980);
     return () => window.clearTimeout(t);
-  }, [quiz, quiz?.index, quiz?.phase, advanceReveal]);
+  }, [quiz, lastAnswerCorrect, advanceReveal]);
 
   const onPickAnswer = useCallback((choice: number) => {
     setQuiz((q) => {
@@ -672,30 +657,9 @@ export function App() {
       </a>
       <header className="brand-lockup" role="banner">
         <h1>Yada yada trivia</h1>
-        <p className="tagline">
-          Among the deepest open homages wired straight from transcript sources—
-          <strong> {corpus.questionCount}</strong> question-level prompts across{" "}
-          <strong>{corpus.episodeCount}</strong> episodes. Episode grinds, synchronized dailies, season silos, trivia-type laboratories,
-          mega-mixes, and exhaustive archive marathons in one offline-friendly site.
-        </p>
-        <div className="pill-strip" aria-hidden>
-          <span className="pill">{corpus.episodeCount}&nbsp;episode mirror</span>
-          <span className="pill">{corpus.questionCount}&nbsp;prompt matrix</span>
-          <span className="pill">
-            {CATEGORY_GROUPS.length + 4} challenge modes
-          </span>
-        </div>
-        <nav className="site-nav" aria-label="Site sections">
-          <button type="button" className="btn btn-ghost-light site-nav-btn" onClick={goAbout}>
-            About
-          </button>
-          <button type="button" className="btn btn-ghost-light site-nav-btn" onClick={goTrust}>
-            Trust &amp; sources
-          </button>
-          <button type="button" className="btn btn-ghost-light site-nav-btn" onClick={() => void startDaily()}>
-            Daily challenge
-          </button>
-        </nav>
+        {screen.name === "home" ? (
+          <p className="tagline">Seinfeld trivia, from the script. A new puzzle every day.</p>
+        ) : null}
       </header>
 
       <main id="main-content" tabIndex={-1}>
@@ -724,7 +688,7 @@ export function App() {
                 <strong>
                   {sharedDailyScore.correct}/{sharedDailyScore.total}
                 </strong>{" "}
-                on UTC date <code className="inline-code">{sharedDailyScore.dateKeyUtc}</code> — same seeded deck everyone played that day.
+                on <code className="inline-code">{sharedDailyScore.dateKeyUtc}</code>. You can play the same questions.
               </p>
               <div className="row-between" style={{ flexWrap: "wrap", gap: "0.5rem", marginTop: "0.75rem" }}>
                 <button
@@ -733,10 +697,10 @@ export function App() {
                   onClick={() => void startDailyForDate(sharedDailyScore.dateKeyUtc)}
                   disabled={isCorpusLoading}
                 >
-                  Play that day&apos;s puzzle
+                  Play that puzzle
                 </button>
                 <button type="button" className="btn btn-ghost-light" onClick={() => void startDaily()} disabled={isCorpusLoading}>
-                  Today&apos;s UTC daily instead
+                  Play today’s instead
                 </button>
                 <button
                   type="button"
@@ -752,243 +716,21 @@ export function App() {
             </div>
           ) : null}
 
-          <div className="card">
-            <p className="card-muted" style={{ marginTop: 0 }}>
-              Every multiple-choice node is generated from the verbatim script index at{" "}
-              <a
-                href="http://www.seinfeldscripts.com/seinfeld-scripts.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                SeinfeldScripts.com
-                <NewTabAnnouncement />
-              </a>{" "}
-              (dialogue fingerprints, headings, structured metadata). Nothing here streams video or audio—we are purely a forensic
-              text playground for superfans chasing <em>everything</em> about the canon.
-            </p>
-            <div className="row-between atlas-row">
-              <h2 className="card-heading">Corpus intelligence</h2>
-              <div className="row-between" style={{ gap: "0.35rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
-                <button type="button" className="btn btn-ghost-light" onClick={goTrust}>
-                  Trust
-                </button>
-                <button type="button" className="btn btn-ghost-light" onClick={goStats}>
-                  Open atlas
-                </button>
-              </div>
-            </div>
-            <p className="card-muted corpus-footnote">
-              Explore per-season densities, trivia archetypes, and how the dataset breaks down across {corpus.distinctTypes.length}{" "}
-              distinct classifier tags.
-            </p>
-          </div>
-
-          <div className="card">
-            <h2 className="card-heading">Fast paths · fan-favorite drills</h2>
-            <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-              One tap into the densest practice lanes—dialogue sleuths, episode craft, and metatext chronology.
-            </p>
-            <div className="fast-path-grid" style={{ marginTop: "0.75rem" }}>
-              <button
-                type="button"
-                className="btn btn-teal btn-block"
-                disabled={isCorpusLoading}
-                onClick={() => void startCategoryMix(CATEGORY_GROUPS[0]!, 25)}
-              >
-                Dialogue · 25 cards
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost-light btn-block"
-                disabled={isCorpusLoading}
-                onClick={() => void startCategoryMix(CATEGORY_GROUPS[1]!, 25)}
-              >
-                Episode craft · 25 cards
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost-light btn-block"
-                disabled={isCorpusLoading}
-                onClick={() => void startCategoryMix(CATEGORY_GROUPS[4]!, 25)}
-              >
-                Lore &amp; chronology · 25 cards
-              </button>
-            </div>
-          </div>
-
-          <DisplayNameCard />
-
-          <div className="card">
-            <h2 className="card-heading">Daily hive-mind puzzle</h2>
-            <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-              UTC date <code className="inline-code">{utcCalendarKey()}</code> locks everyone into the exact same {DAILY_COUNT}-prompt slate.
-              Bragging rights unlocked.
-            </p>
-            {dailyStreak && dailyStreak.current > 0 ? (
-              <p className="card-muted daily-streak-line" role="status">
-                Streak: <strong>{dailyStreak.current}</strong> UTC day{dailyStreak.current === 1 ? "" : "s"} · best {dailyStreak.best}
-              </p>
-            ) : dailyStreak && dailyStreak.best > 0 ? (
-              <p className="card-muted daily-streak-line" role="status">
-                Play today to extend your streak · personal best {dailyStreak.best} UTC day{dailyStreak.best === 1 ? "" : "s"}
-              </p>
-            ) : null}
-            {isStreakAtRiskToday() ? (
-              <p className="card-muted streak-risk-line" role="status">
-                Your UTC streak resets at midnight — finish today&apos;s daily before the clock rolls over.
-              </p>
-            ) : null}
-            <button type="button" className="btn btn-teal btn-block" onClick={() => void startDaily()} disabled={isCorpusLoading}>
-              {isCorpusLoading ? "Loading archive…" : `Play today's seeded challenge (${DAILY_COUNT} questions)`}
-            </button>
-          </div>
-
-          <div className="card">
-            <h2 className="card-heading">Classic episode arcs</h2>
-            <div className="stack" style={{ marginTop: "0.65rem" }}>
-              <button type="button" className="btn btn-teal btn-block" onClick={() => void startRandomEpisode()} disabled={isCorpusLoading}>
-                Random installment · full 25-question screenplay pass
-              </button>
-              <button type="button" className="btn btn-ghost-light btn-block" onClick={goBrowse}>
-                Searchable catalogue (title + production order)
-              </button>
-            </div>
-          </div>
-
-          <div className="card">
-            <h2 className="card-heading">Season silos · hyper-focused grinds</h2>
-            <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-              Mash up only prompts tied to pilot/special arcs or any CBS/Fox-era season buckets—ideal for rewatches syncing with your
-              current binge tracker.
-            </p>
-            <div className="season-grid">
-              {corpus.bySeason.map(({ seasonIndex, episodes: epCt, questions: pq }) => {
-                const playable = Math.min(25, pq);
-                const disabled = pq === 0;
-                return (
-                  <button
-                    key={seasonIndex}
-                    type="button"
-                    className="btn btn-ghost-light season-chip"
-                    disabled={disabled}
-                    onClick={() => void startSeasonMix(seasonIndex, 25)}
-                    title={`${pq.toLocaleString()} prompts in bucket`}
-                  >
-                    <span>{seasonTitle(seasonIndex)}</span>
-                    <small>
-                      {epCt} episodes · {pq.toLocaleString()} prompts
-                      {!disabled ? ` · samples ${playable} per hit` : null}
-                    </small>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="card">
-            <h2 className="card-heading">Archetype laboratories</h2>
-            <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-              Dialogue sleuths versus writers-room receipts versus meta chronology—all powered by granular type tags surfaced in the
-              generator.
-            </p>
-            <div className="category-list">
-              {CATEGORY_GROUPS.map((cat) => {
-                const cap = countQuestionsForTypes(corpus, cat.types);
-                const disabled = cap === 0;
-                const focus25 = Math.min(25, cap);
-                const deep = Math.min(60, cap);
-                return (
-                  <div key={cat.id} className="category-row">
-                    <div>
-                      <div className="category-title">{cat.label}</div>
-                      <div className="category-sub">{cat.subtitle}</div>
-                      <div className="category-cap">{cap.toLocaleString()} prompts indexed</div>
-                    </div>
-                    <div className="category-actions">
-                      <button
-                        type="button"
-                        className="btn btn-ghost-light"
-                        disabled={disabled || cap < 15}
-                        onClick={() => void startCategoryMix(cat, Math.min(15, cap))}
-                      >
-                        15 sprint
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost-light"
-                        disabled={disabled}
-                        onClick={() => void startCategoryMix(cat, focus25)}
-                      >
-                        {focus25}-deep
-                      </button>
-                      {deep > focus25 ? (
-                        <button
-                          type="button"
-                          className="btn btn-ghost-light"
-                          disabled={disabled}
-                          onClick={() => void startCategoryMix(cat, deep)}
-                        >
-                          {deep}-obsessed
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {coverageGaps.length > 0 ? (
-            <div className="card">
-              <h2 className="card-heading">Residual classifier tags</h2>
-              <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-                Every prompt type is enumerated here—even the long tail that didn&apos;t fit a themed bucket yet—so obsessive
-                completists can still drill the entire taxonomy.
-              </p>
-              <div className="residual-tags">
-                {coverageGaps.map((row) => {
-                  const cap = row.count;
-                  const playable = Math.min(25, cap);
-                  const disabled = cap === 0;
-                  return (
-                    <button
-                      key={row.type}
-                      type="button"
-                      className="btn btn-ghost-light residual-chip"
-                      disabled={disabled}
-                      onClick={() => void startSingleTypeLens(row.type, playable)}
-                      title={`${cap.toLocaleString()} prompts`}
-                    >
-                      <span>{readableTypeName(row.type)}</span>
-                      <small>{cap.toLocaleString()} indexed</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
-
-          <div className="card">
-            <h2 className="card-heading">Total chaos mega-mixes</h2>
-            <p className="card-muted" style={{ marginTop: "0.35rem" }}>
-              Completely randomized pulls from the continental question pool—or flex with the entire corpus twice (ordered vs reshuffled).
-            </p>
-            <div className="marathon-actions">
-              {[10, 25, 50, 100].map((n) => (
-                <button key={n} type="button" className="btn btn-red btn-block" onClick={() => void startMarathonSized(n)}>
-                  {n} random prompts
-                </button>
-              ))}
-            </div>
-            <div className="stack full-corpus-row">
-              <button type="button" className="btn btn-teal btn-block" onClick={() => void startFullCorpus("broadcast")}>
-                Canon order · entire matrix ({corpus.questionCount.toLocaleString()} prompts)
-              </button>
-              <button type="button" className="btn btn-ghost-light btn-block" onClick={() => void startFullCorpus("shuffled")}>
-                Shuffle literally everything fresh
-              </button>
-            </div>
-          </div>
+          <HomeScreen
+            corpus={corpus}
+            dateKeyUtc={utcCalendarKey()}
+            dailyCount={DAILY_COUNT}
+            dailyStreak={dailyStreak}
+            isLoading={isCorpusLoading}
+            onDaily={() => void startDaily()}
+            onCategory={(cat, count) => void startCategoryMix(cat, count)}
+            onSeason={(season) => void startSeasonMix(season, 25)}
+            onRandomEpisode={() => void startRandomEpisode()}
+            onBrowse={goBrowse}
+            onRandomMix={(count) => void startMarathonSized(count)}
+            onFullCorpus={(order) => void startFullCorpus(order)}
+            onStats={goStats}
+          />
         </div>
       )}
 
@@ -1014,7 +756,7 @@ export function App() {
             episodes={episodes}
             goStats={goStats}
             goHome={goHome}
-            onEpisodeSelect={(ep) => startQuiz(episodeQuizItems(ep), { mode: "episode" }, true)}
+            onEpisodeSelect={(ep) => startQuiz(episodeRound(ep, episodes ?? [], Math.random), { mode: "episode" }, true)}
           />
         </Suspense>
       )}
@@ -1056,68 +798,18 @@ export function App() {
               />
             </div>
             <div className="episode-meta" style={{ marginTop: "1rem" }}>
-              {!marathonStyleUi(quiz.run) ? (
+              {quiz.phase === "reveal" || !HEADER_GIVES_ANSWER.has(currentItem.question.type) ? (
                 <>
-                  {seasonTitle(currentItem.episode.season)} · #{currentItem.episode.seriesIndex}{" "}
-                  <span aria-hidden>·</span> {currentItem.episode.airDate}
+                  {currentItem.episode.title} ·{" "}
+                  {currentItem.episode.season === 10
+                    ? "the whole series"
+                    : `${seasonTitle(currentItem.episode.season)} · episode ${currentItem.episode.seriesIndex}`}
                 </>
               ) : (
-                <>
-                  Episode · {currentItem.episode.title}{" "}
-                  <span style={{ fontWeight: 600, opacity: 0.6 }}>(#{currentItem.episode.seriesIndex})</span>
-                </>
+                "Timeline"
               )}
             </div>
-            <div className="quiz-meta-tools">
-              <a
-                className="source-chip btn btn-ghost-light"
-                href={currentItem.question.sourceUrl ?? currentItem.episode.primarySource}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {currentItem.question.sourceKind === "internet"
-                  ? (currentItem.question.sourceLabel ?? "Internet source")
-                  : "Episode transcript"}
-                <NewTabAnnouncement />
-              </a>
-              <button
-                type="button"
-                className="btn btn-ghost-light"
-                onClick={async () => {
-                  const body = buildQuestionReportBody(currentItem);
-                  const gh = githubNewIssueUrl("Trivia question QA", body);
-                  if (gh) {
-                    window.open(gh, "_blank", "noopener,noreferrer");
-                    return;
-                  }
-                  const mail = mailtoFeedbackUrl("Seinfeld trivia QA", body);
-                  if (mail) {
-                    window.location.href = mail;
-                    return;
-                  }
-                  try {
-                    await navigator.clipboard.writeText(body);
-                    setNotice("Issue details copied—paste them into email or your issue tracker.");
-                  } catch {
-                    setNotice("Could not copy automatically—open an issue and describe this prompt.");
-                  }
-                }}
-              >
-                Report / copy details
-              </button>
-            </div>
-            <details className="keyboard-cheatsheet card-muted">
-              <summary>Keyboard shortcuts</summary>
-              <ul className="keyboard-cheatsheet-list">
-                <li>
-                  <kbd className="key-hint">1</kbd>–<kbd className="key-hint">4</kbd> Select an answer (on the reveal step they are inactive).
-                </li>
-                <li>
-                  <kbd className="key-hint">Enter</kbd> or <kbd className="key-hint">Space</kbd> Advance after the reveal.
-                </li>
-              </ul>
-            </details>
-            <p className="question-type-chip" aria-label="Prompt archetype">
+            <p className="question-type-chip" aria-label="Question type">
               {readableTypeName(currentItem.question.type)}
             </p>
             <p className="question-text">{currentItem.question.question}</p>
@@ -1157,12 +849,61 @@ export function App() {
                   {quiz.index + 1 >= quiz.items.length ? "See results" : "Next question"}
                 </button>
                 <p className="card-muted reveal-hint" aria-hidden>
-                  {prefersReducedMotion
+                  {prefersReducedMotion || !lastAnswerCorrect
                     ? "Press Enter or Space to continue."
-                    : "Continuing automatically in a moment—or tap the button below."}
+                    : "Next question in a moment."}
                 </p>
               </div>
             )}
+            <div className="quiz-meta-tools">
+              <a
+                className="source-chip btn btn-ghost-light"
+                href={currentItem.question.sourceUrl ?? currentItem.episode.primarySource}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {currentItem.question.sourceKind === "internet"
+                  ? (currentItem.question.sourceLabel ?? "Internet source")
+                  : "Episode transcript"}
+                <NewTabAnnouncement />
+              </a>
+              <button
+                type="button"
+                className="btn btn-ghost-light"
+                onClick={async () => {
+                  const body = buildQuestionReportBody(currentItem);
+                  const gh = githubNewIssueUrl("Trivia question QA", body);
+                  if (gh) {
+                    window.open(gh, "_blank", "noopener,noreferrer");
+                    return;
+                  }
+                  const mail = mailtoFeedbackUrl("Seinfeld trivia QA", body);
+                  if (mail) {
+                    window.location.href = mail;
+                    return;
+                  }
+                  try {
+                    await navigator.clipboard.writeText(body);
+                    setNotice("Issue details copied—paste them into email or your issue tracker.");
+                  } catch {
+                    setNotice("Could not copy automatically—open an issue and describe this prompt.");
+                  }
+                }}
+              >
+                Report this question
+              </button>
+            </div>
+            <details className="keyboard-cheatsheet card-muted">
+              <summary>Keyboard shortcuts</summary>
+              <ul className="keyboard-cheatsheet-list">
+                <li>
+                  <kbd className="key-hint">1</kbd>–<kbd className="key-hint">4</kbd> Select an answer (on the reveal step they are inactive).
+                </li>
+                <li>
+                  <kbd className="key-hint">Enter</kbd> or <kbd className="key-hint">Space</kbd> Advance after the reveal.
+                </li>
+              </ul>
+            </details>
           </div>
           <span className="visually-hidden" aria-live="assertive">
             {quiz.phase === "reveal" && quiz.lastPick !== null ? (
@@ -1220,8 +961,7 @@ export function App() {
 
       <footer className="site-footer">
         <p style={{ margin: 0 }}>
-          Scripts & episode index credited to SeinfeldScripts.com fan transcripts. Questions are algorithmically derived and may include
-          imperfect parsing—consult the script link on each bundle if something feels off.
+          A fan project, not affiliated with the show. Lines come from fan transcripts at SeinfeldScripts.com.
         </p>
         <p style={{ margin: "0.5rem 0 0" }}>
           <button type="button" className="footer-inline-btn" onClick={goAbout}>
@@ -1229,7 +969,7 @@ export function App() {
           </button>
           {" · "}
           <button type="button" className="footer-inline-btn" onClick={goTrust}>
-            Trust &amp; sources
+            Sources
           </button>
           {" · "}
           <a href="/sitemap.xml" className="footer-inline-link">

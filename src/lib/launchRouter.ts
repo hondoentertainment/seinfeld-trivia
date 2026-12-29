@@ -2,7 +2,7 @@ import type { EpisodeBundle, GameScreen } from "../types";
 import { buildCorpusBreakdown } from "./corpusStats";
 import { parseLaunchIntent, stripLaunchQueryParams } from "./launchQuery";
 import { seasonTitle } from "./seasonTitle";
-import { episodeQuizItems, marathonForSeason } from "../shuffle";
+import { episodeRound, marathonForSeason } from "../shuffle";
 import type { QuizItem, QuizRunConfig } from "../types";
 
 export type LaunchRouterDeps = {
@@ -27,7 +27,7 @@ export async function consumeEpisodeOrSeasonLaunch(
     const ep = archive.find((e) => e.seriesIndex === intent.seriesIndex);
     stripLaunchQueryParams();
     if (ep) {
-      deps.startQuiz(episodeQuizItems(ep), { mode: "episode" }, false);
+      deps.startQuiz(episodeRound(ep, archive, Math.random), { mode: "episode" }, false);
       return true;
     }
     deps.setNotice(`Episode #${intent.seriesIndex} is not in the archive.`);
@@ -41,7 +41,7 @@ export async function consumeEpisodeOrSeasonLaunch(
       buildCorpusBreakdown(archive).bySeason.find((x) => x.seasonIndex === intent.seasonIndex)?.questions ?? 0;
     const count = Math.max(1, Math.min(25, cap));
     if (cap === 0) {
-      deps.setNotice(`No prompts indexed for ${seasonTitle(intent.seasonIndex)} yet.`);
+      deps.setNotice(`No questions for ${seasonTitle(intent.seasonIndex)} yet.`);
       return true;
     }
     deps.startQuiz(
