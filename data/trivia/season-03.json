@@ -7058,7 +7058,7 @@
   {
     "seriesIndex": 39,
     "season": 3,
-    "title": "The Parking Spot",
+    "title": "The Parking Space",
     "airDate": "2/4/92",
     "primarySource": "http://www.seinfeldscripts.com/TheParkingSpace.html",
     "indexSource": "http://www.seinfeldscripts.com/seinfeld-scripts.html",
@@ -7122,12 +7122,12 @@
         "question": "Which episode title matches this SeinfeldScripts installment?",
         "options": [
           "The Marine Biologist",
-          "The Parking Spot",
+          "The Parking Space",
           "The Contest",
           "The Soup Nazi"
         ],
         "correctIndex": 1,
-        "answer": "The Parking Spot"
+        "answer": "The Parking Space"
       },
       {
         "id": 6,
