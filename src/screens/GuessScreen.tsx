@@ -110,7 +110,7 @@ export function GuessScreen(props: {
               </li>
             ) : (
               <li key={i} className="locked">
-                <strong>{clue.who}</strong>
+                <strong>Storyline {i + 1}</strong>
                 <span>Not shown yet</span>
               </li>
             ),

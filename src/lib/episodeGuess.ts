@@ -14,7 +14,7 @@ const cleanTitle = (t: string) => t.replace(/&amp;/g, "&").replace(/ \(\d\)$/, "
 export const EPISODES: GuessableEpisode[] = index.episodes.flatMap((e, i, all) => {
   const title = cleanTitle(e.title);
   if (i > 0 && cleanTitle(all[i - 1]!.title) === title) return [];
-  return [{ title, season: e.season, seriesIndex: e.seriesIndex, year: 1900 + Number(e.airDate.split("/")[2]) }];
+  return [{ title, season: e.season, seriesIndex: e.seriesIndex, year: 1900 + Number(/\d{2}$/.exec(e.airDate)?.[0]) }];
 });
 
 /** “the puffy shirt!”, “Puffy Shirt” and “puffyshirt” are all the same title. */

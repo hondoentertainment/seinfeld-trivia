@@ -86,7 +86,7 @@ Elaine: Sends out a Christmas card photo that shows more of her than she meant.
 # The Outing
 Kramer: Gives Jerry a two-line telephone for his birthday.
 Elaine: Starts a joke in the coffee shop for the benefit of an eavesdropper.
-George: Tries to use a rumor to get rid of Susan.
+George: Tries to use a rumor to get rid of his girlfriend Allison.
 Jerry: Tells a college reporter it isn't true, “not that there's anything wrong with that”.
 # The Implant
 Kramer: Is sure he has seen Salman Rushdie at the health club.
@@ -174,7 +174,7 @@ Elaine: Is called breathtaking by a doctor who uses the same word for an ugly ba
 Jerry: Brings along a girlfriend who walks in on the wrong man changing.
 George: Was in the pool! He was in the pool!
 # The Opposite
-Kramer: Goes on a book tour and spills coffee on Kathie Lee Gifford.
+Kramer: Goes on a book tour and spits coffee on Kathie Lee Gifford.
 Jerry: Notices that everything always evens out for him.
 Elaine: Loses her boyfriend, her job and her apartment, and says she is becoming George.
 George: Ignores every instinct he has, and is hired by the Yankees.
@@ -275,7 +275,7 @@ Jerry: Changes the size on the label of his Levi's.
 Elaine: Buys a case of her favorite contraceptive and decides who is worthy.
 # The Rye
 Elaine: Dates a saxophone player who is trying something new.
-Kramer: Takes over a horse and carriage and feeds the horse Beefaroni.
+Kramer: Takes over a horse and carriage and feeds the horse canned pasta.
 George: Brings his parents to dinner with Susan's, and they take something home.
 Jerry: Steals a loaf from an old woman on the street.
 # The Calzone

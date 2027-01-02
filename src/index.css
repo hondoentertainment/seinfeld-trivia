@@ -1095,3 +1095,8 @@ kbd.key-hint {
 .guess-result h3:focus {
   outline: none;
 }
+
+/* Room to scroll the last buttons clear of the floating message. */
+.app-shell:has(.pwa-update-bar) {
+  padding-bottom: 8rem;
+}

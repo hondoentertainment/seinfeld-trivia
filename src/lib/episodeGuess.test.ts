@@ -39,6 +39,7 @@ describe("titles", () => {
     expect(titles.filter((t) => t.startsWith("The Boyfriend"))).toEqual(["The Boyfriend"]);
     expect(titles).toContain("The Mom & Pop Store");
     expect(new Set(titles.map(titleKey)).size).toBe(titles.length);
+    for (const e of EPISODES) expect(e.year >= 1989 && e.year <= 1998, e.title).toBe(true);
   });
 
   it("forgives case, punctuation and a missing The", () => {
