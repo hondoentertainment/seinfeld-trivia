@@ -11,6 +11,7 @@ export type HomeScreenProps = {
   dailyStreak: { current: number; best: number } | null;
   isLoading: boolean;
   onDaily: () => void;
+  onGuess: () => void;
   onCategory: (category: CategoryGroup, count: number) => void;
   onSeason: (season: number) => void;
   onRandomEpisode: () => void;
@@ -58,6 +59,20 @@ export function HomeScreen(props: HomeScreenProps) {
         ) : null}
         <button type="button" className="btn btn-teal" onClick={props.onDaily} disabled={isLoading}>
           {isLoading ? "Loading…" : "Play today’s puzzle"}
+        </button>
+      </section>
+
+      <section className="card guess-hero" aria-labelledby="guess-heading">
+        <div>
+          <h2 className="card-heading" id="guess-heading">
+            Guess the episode
+          </h2>
+          <p className="card-muted" style={{ margin: "0.25rem 0 0" }}>
+            What were Jerry, George, Elaine and Kramer each up to? Name the episode in as few storylines as you can.
+          </p>
+        </div>
+        <button type="button" className="btn btn-teal" onClick={props.onGuess}>
+          Play today’s episode
         </button>
       </section>
 

@@ -2,9 +2,9 @@
 export type LaunchIntent =
   | { kind: "episode"; seriesIndex: number }
   | { kind: "season"; seasonIndex: number }
-  | { kind: "screen"; screen: "about" | "trust" | "browse" | "stats" };
+  | { kind: "screen"; screen: "about" | "trust" | "browse" | "stats" | "guess" };
 
-const SCREEN_NAMES = new Set(["about", "trust", "browse", "stats"]);
+const SCREEN_NAMES = new Set(["about", "trust", "browse", "stats", "guess"]);
 
 export function parseLaunchIntent(search: string): LaunchIntent | null {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
@@ -24,7 +24,7 @@ export function parseLaunchIntent(search: string): LaunchIntent | null {
   }
   const screen = params.get("screen");
   if (screen && SCREEN_NAMES.has(screen)) {
-    return { kind: "screen", screen: screen as "about" | "trust" | "browse" | "stats" };
+    return { kind: "screen", screen: screen as "about" | "trust" | "browse" | "stats" | "guess" };
   }
   return null;
 }

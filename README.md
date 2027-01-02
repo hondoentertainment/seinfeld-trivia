@@ -25,6 +25,8 @@ npm run test:e2e   # browser tests (first run: npx playwright install chromium)
 | Fan transcripts at SeinfeldScripts.com | `data/trivia/` | 4,500 questions extracted by script |
 | Hand-written | `src/classicTrivia.ts`, `src/supplementalTrivia.ts` | Plots, catchphrases and facts about the show |
 
+**Guess the episode** uses its own hand-written data in `src/episodePlots.ts`: four storylines for each of 81 episodes, hardest first. `src/lib/episodeGuess.ts` picks the daily one and checks titles against `data/episodes.json`. Tests reject unknown titles and clues that contain a telling word from the title.
+
 Extracted questions include fragments and mislabelled speakers, so `src/lib/curateCorpus.ts` filters and rewrites them when the app loads. About 1,300 questions remain. The filter gives the same result every time, which keeps the daily puzzle the same for everyone. Changing the filter or the data changes the puzzles for past dates too.
 
 To add a question, add a line to `src/classicTrivia.ts`, run `npm run corpus-summary`, and copy the new counts into `src/lib/corpusSummary.ts`.

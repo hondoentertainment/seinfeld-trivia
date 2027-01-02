@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 /**
@@ -16,6 +17,13 @@ export function PwaUpdateBar() {
       /* non-fatal */
     },
   });
+
+  // Good news that needs no answer should not sit on top of the page.
+  useEffect(() => {
+    if (!offlineReady) return undefined;
+    const t = window.setTimeout(() => setOfflineReady(false), 6000);
+    return () => window.clearTimeout(t);
+  }, [offlineReady, setOfflineReady]);
 
   if (needRefresh) {
     return (
@@ -41,7 +49,7 @@ export function PwaUpdateBar() {
   if (offlineReady) {
     return (
       <div className="pwa-update-bar pwa-update-bar--info" role="status">
-        <p>Content cached — this site works offline after the first visit.</p>
+        <p>Saved. You can now play offline.</p>
         <button type="button" className="btn btn-ghost-light" onClick={() => setOfflineReady(false)}>
           OK
         </button>

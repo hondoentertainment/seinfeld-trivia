@@ -26,6 +26,10 @@ export function AboutScreen(props: {
             <strong>Today’s puzzle</strong> is the same 15 questions for everyone. It changes at midnight UTC.
           </li>
           <li>
+            <strong>Guess the episode</strong> shows what Jerry, George, Elaine and Kramer were each up to, one storyline at a
+            time. There is a new one every day, and unlimited practice.
+          </li>
+          <li>
             <strong>Topics</strong> cover who said a line, famous plots, the timeline, and writers and directors.
           </li>
           <li>

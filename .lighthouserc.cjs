@@ -5,12 +5,14 @@ module.exports = {
     collect: {
       startServerCommand: `npx vite preview --port ${PREVIEW_PORT} --strictPort`,
       url: [`http://localhost:${PREVIEW_PORT}/`],
-      /** Vite emits the listening URL containing the port regardless of locale. */
-      startServerReadyPattern: `localhost:${PREVIEW_PORT}`,
-      startServerReadyTimeout: 240_000,
-      numberOfRuns: 1,
+      /** Vite puts color codes inside the address, so match the word before it. */
+      startServerReadyPattern: "Local",
+      startServerReadyTimeout: 60_000,
+      /** One run on a shared machine swings by 0.1 or more, so judge the middle of three. */
+      numberOfRuns: 3,
     },
     assert: {
+      aggregationMethod: "median",
       assertions: {
         "categories:performance": ["error", { minScore: 0.85 }],
         "categories:accessibility": ["error", { minScore: 0.9 }],

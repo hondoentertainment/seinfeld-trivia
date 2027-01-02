@@ -51,6 +51,7 @@ export type GameScreen =
   | { name: "trust" }
   | { name: "browse" }
   | { name: "stats" }
+  | { name: "guess" }
   | {
       name: "quiz";
       items: QuizItem[];
