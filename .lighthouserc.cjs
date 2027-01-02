@@ -5,9 +5,9 @@ module.exports = {
     collect: {
       startServerCommand: `npx vite preview --port ${PREVIEW_PORT} --strictPort`,
       url: [`http://localhost:${PREVIEW_PORT}/`],
-      /** Vite emits the listening URL containing the port regardless of locale. */
-      startServerReadyPattern: `localhost:${PREVIEW_PORT}`,
-      startServerReadyTimeout: 240_000,
+      /** Vite puts color codes inside the address, so match the word before it. */
+      startServerReadyPattern: "Local",
+      startServerReadyTimeout: 60_000,
       numberOfRuns: 1,
     },
     assert: {

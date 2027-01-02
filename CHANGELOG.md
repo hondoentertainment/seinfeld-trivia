@@ -4,6 +4,14 @@ All notable changes to **Yada yada trivia** are documented here.
 
 ## [Unreleased]
 
+### Guess the episode
+- New daily game: name the episode from Jerry's, George's, Elaine's and Kramer's storylines, shown one at a time.
+  81 episodes with hand-written storylines, a streak, a spoiler-free share and unlimited practice
+- Opens directly at `?screen=guess`; each answer leads to that episode's quiz
+
+### Fixed
+- The “works offline” and install bars pushed the page down after it loaded
+
 ### Question quality
 - Questions are filtered when they load: sentence fragments, stage directions, garbled credits and unanswerable
   question types are gone, which leaves about 1,300 of the 4,500 extracted questions

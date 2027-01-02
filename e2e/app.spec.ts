@@ -82,3 +82,41 @@ test.describe("app shell", () => {
     expect(background).toBe("rgb(26, 18, 36)");
   });
 });
+
+test.describe("guess the episode", () => {
+  test("a daily game opens clues one at a time, is remembered, and leads to practice and a quiz", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /play today’s episode/i }).click();
+    const clues = page.getByRole("list", { name: "Storylines" }).getByRole("listitem");
+    await expect(clues).toHaveCount(4);
+    await expect(page.getByText("Not shown yet")).toHaveCount(3);
+
+    const input = page.getByLabel("Which episode is it?");
+    await input.fill("The Shirt");
+    await input.press("Enter");
+    await expect(page.getByText("Pick an episode title from the list.")).toBeVisible();
+    await expect(page.getByText("Not shown yet")).toHaveCount(3);
+
+    // Highlights of 100 is never the answer.
+    await input.fill("highlights of 100");
+    await input.press("Enter");
+    await expect(page.getByText("Not Highlights of 100. Here is another storyline.")).toBeVisible();
+    await expect(page.getByText("Not shown yet")).toHaveCount(2);
+
+    await page.goto("/?screen=guess");
+    await expect(page.getByText("Not shown yet")).toHaveCount(2);
+    await page.getByRole("button", { name: "Skip to next storyline" }).click();
+    await page.getByRole("button", { name: "Skip to next storyline" }).click();
+    await page.getByRole("button", { name: "Show the answer" }).click();
+    await expect(page.getByRole("heading", { name: /^It was / })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Share result" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Guess another" }).click();
+    await expect(page.getByText("Practice round.")).toBeVisible();
+    await expect(page.getByText("Not shown yet")).toHaveCount(3);
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Skip to next storyline" }).click();
+    await page.getByRole("button", { name: "Show the answer" }).click();
+    await page.getByRole("button", { name: "Quiz on this episode" }).click();
+    await expect(page.getByRole("heading", { name: /quiz in progress/i })).toBeVisible({ timeout: 60_000 });
+  });
+});

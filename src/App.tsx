@@ -35,6 +35,7 @@ const LazyStatsScreen = lazy(() => import("./screens/StatsScreen"));
 const LazyResultsPane = lazy(() => import("./screens/ResultsPane"));
 const LazyAboutScreen = lazy(() => import("./screens/AboutScreen"));
 const LazyTrustScreen = lazy(() => import("./screens/TrustScreen"));
+const LazyGuessScreen = lazy(() => import("./screens/GuessScreen"));
 
 type QuizPhase = {
   run: QuizRunConfig;
@@ -169,6 +170,8 @@ function documentTitleForScreen(screen: GameScreen, inQuiz: boolean): string {
       return `Episodes · ${base}`;
     case "stats":
       return `Question counts · ${base}`;
+    case "guess":
+      return `Guess the episode · ${base}`;
     case "quiz":
       return `Quiz · ${base}`;
     case "results":
@@ -260,6 +263,9 @@ export function App() {
           break;
         case "stats":
           setScreen({ name: "stats" });
+          break;
+        case "guess":
+          setScreen({ name: "guess" });
           break;
       }
     }
@@ -422,6 +428,12 @@ export function App() {
     if (!archive) return;
     const ep = randomEpisode(archive.filter((e) => e.season <= 9 && e.questions.length >= 6), Math.random);
     startQuiz(episodeRound(ep, archive, Math.random), { mode: "episode" }, false);
+  };
+
+  const startEpisode = async (seriesIndex: number) => {
+    const archive = await ensureEpisodes();
+    const ep = archive?.find((e) => e.seriesIndex === seriesIndex);
+    if (archive && ep) startQuiz(episodeRound(ep, archive, Math.random), { mode: "episode" }, false);
   };
 
   const startMarathonSized = async (count: number) => {
@@ -651,7 +663,6 @@ export function App() {
   return (
     <div className="app-shell">
       <PwaUpdateBar />
-      <PwaInstallPrompt />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -723,6 +734,7 @@ export function App() {
             dailyStreak={dailyStreak}
             isLoading={isCorpusLoading}
             onDaily={() => void startDaily()}
+            onGuess={() => setScreen({ name: "guess" })}
             onCategory={(cat, count) => void startCategoryMix(cat, count)}
             onSeason={(season) => void startSeasonMix(season, 25)}
             onRandomEpisode={() => void startRandomEpisode()}
@@ -732,6 +744,16 @@ export function App() {
             onStats={goStats}
           />
         </div>
+      )}
+
+      {screen.name === "guess" && (
+        <Suspense fallback={<ScreenFallback />}>
+          <LazyGuessScreen
+            dateKeyUtc={utcCalendarKey()}
+            onHome={goHome}
+            onPlayEpisode={(seriesIndex) => void startEpisode(seriesIndex)}
+          />
+        </Suspense>
       )}
 
       {screen.name === "about" && (
@@ -958,6 +980,9 @@ export function App() {
       )}
 
       </main>
+
+      {/* Below the content, so nothing moves when the browser offers an install. */}
+      <PwaInstallPrompt />
 
       <footer className="site-footer">
         <p style={{ margin: 0 }}>
