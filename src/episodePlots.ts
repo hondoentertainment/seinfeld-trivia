@@ -190,7 +190,7 @@ George: Watches Breakfast at Tiffany's at a stranger's home so he won't have to 
 Jerry: Gets new furniture, and then Poppie sits on it.
 # The Gymnast
 Kramer: Suffers from a kidney stone and ends up at the circus.
-Elaine: Can't get Mr. Pitt to stop staring at a 3-D picture.
+Elaine: Struggles to get Mr. Pitt to stop staring at a 3-D picture.
 Jerry: Dates a Romanian Olympian and expects more than he gets.
 George: Is caught eating an éclair out of the trash.
 # The Race
@@ -200,14 +200,14 @@ George: Answers a personal ad in the Daily Worker and ends up meeting Castro.
 Jerry: Chooses not to run again against his high school rival, until Lois's job depends on it.
 # The Switch
 Elaine: Lends Mr. Pitt's tennis racket to get a job, and needs it back.
-George: Suspects that his girlfriend is throwing up after meals and hires Kramer's mother.
+George: Suspects that his girlfriend is throwing up after meals and gets Kramer's mother to keep watch.
 Jerry: Wants to stop dating a woman who never laughs and start dating her roommate.
 Kramer: Turns out to have a first name: Cosmo.
 # The Label Maker
 Kramer: Plays Risk with Newman and moves the board on to the train.
 George: Meets his girlfriend's roommate, who looks just like him.
 Elaine: Recognizes a present that she gave to somebody else.
-Jerry: Gives away his Super Bowl tickets and accuses Tim Whatley of regifting.
+Jerry: Has to give away his Super Bowl tickets.
 # The Beard
 Kramer: Earns money standing in police lineups.
 Jerry: Takes a lie detector test about watching Melrose Place.
@@ -270,21 +270,21 @@ Elaine: Befriends Susan because she has no women friends.
 George: Says his worlds are colliding.
 # The Sponge
 Kramer: Refuses to wear the ribbon at the AIDS walk.
-George: Gets in trouble for keeping Jerry's secret about his jeans from Susan.
-Jerry: Changes the size on the label of his Levi's.
+George: Tells Susan Jerry's secret about his jeans, and regrets it.
+Jerry: Doesn't want anyone to know the real size of his jeans.
 Elaine: Buys a case of her favorite contraceptive and decides who is worthy.
 # The Rye
 Elaine: Dates a saxophone player who is trying something new.
 Kramer: Takes over a horse and carriage and feeds the horse canned pasta.
 George: Brings his parents to dinner with Susan's, and they take something home.
-Jerry: Steals a loaf from an old woman on the street.
+Jerry: Steals a loaf from an old woman.
 # The Calzone
 Elaine: Sees a man regularly who never quite asks her out.
 Jerry: Dates a woman so beautiful that she can get out of anything.
 Kramer: Only wears clothes straight from the dryer or the oven.
 George: Brings Steinbrenner the same lunch every day, and gets caught taking back a tip.
 # The Bizarro Jerry
-George: Uses a photo of a dead fiancée to get into a club full of models.
+George: Passes off a photo as his late fiancée to get into a club full of models.
 Kramer: Goes to work every day at a company that never hired him.
 Jerry: Dates a beautiful woman with man hands.
 Elaine: Finds a new set of friends who are kind, polite and read books.
@@ -321,7 +321,7 @@ George: Flies to Ohio just to say, “The jerk store called.”
 # The Van Buren Boys
 Elaine: Is told to write up Kramer's life as if it were Peterman's.
 Jerry: Can't see what is wrong with his girlfriend, though everyone else can.
-George: Gives a scholarship to a boy because he reminds him of himself.
+George: Gives a scholarship to a boy who reminds him of himself, then takes it back.
 Kramer: Holds up eight fingers and is left alone by a street gang.
 # The Susie
 Kramer: Can't wait for daylight saving time, so he sets his watch ahead.
@@ -347,7 +347,7 @@ George: Dates a woman who skips over the important parts of her stories.
 Jerry: Shaves his chest and can't stop.
 George: Pretends to be a tourist from Little Rock.
 Kramer: Runs a bus tour about the real Peterman, at $37.50 a seat.
-Elaine: Has a bakery idea stolen and has to get rid of the stumps.
+Elaine: Sees an old boss use her bakery idea, and has to get rid of the stumps.
 # The Summer of George
 Jerry: Dates a woman who is so much work that he needs an assistant.
 Kramer: Wins a Tony Award by accident and has to fire Raquel Welch.
@@ -360,8 +360,8 @@ George: Carries a cane to an interview and is treated as disabled.
 Kramer: Starts to smell delicious to Newman.
 # The Voice
 Elaine: Bets that she won't go back to Puddy.
-George: Won't leave Play Now, even after everyone stops speaking to him.
-Kramer: Gets an intern named Darren and tests an oil tank bladder.
+George: Won't leave Play Now, even though everyone there hates him.
+Kramer: Gets an intern named Darin and tests an oil tank bladder.
 Jerry: Can't choose between a girlfriend and a joke about her stomach: “Hellooo!”
 # The Serenity Now
 Elaine: Finds that men are drawn to her because she isn't Jewish.
@@ -374,15 +374,15 @@ George: Has to pay for surgery on a squirrel.
 Jerry: Feeds his girlfriend turkey and wine so that he can play with her toys.
 Kramer: Finds a talk show set in a dumpster and puts it up in his apartment.
 # The Slicer
-George: Airbrushes himself out of a beach photo on his new boss's desk.
+George: Tries to get himself airbrushed out of a beach photo on his new boss's desk.
 Jerry: Mocks a dermatologist for not saving lives.
-Elaine: Cuts the power to stop a neighbor's alarm clock, and has to feed the cat.
-Kramer: Makes meat so thin that it has no flavor left.
+Elaine: Has a neighbor's power knocked out to stop an alarm clock, and then has to feed the cat.
+Kramer: Makes meat so thin that it fits under a door.
 # The Strike
 Elaine: Gives out a fake number, then wants a free sub.
 Jerry: Dates a woman who looks good or bad depending on the light.
-George: Donates to The Human Fund, “money for people”.
-Kramer: Goes back to the bagel shop and celebrates Festivus.
+George: Gives coworkers cards from a made-up charity, The Human Fund.
+Kramer: Goes back to the bagel shop and can't get December 23 off.
 # The Dealership
 Elaine: Breaks up with Puddy over high fives.
 Jerry: Expects an insider deal on a Saab.
@@ -394,8 +394,8 @@ Elaine: Throws a fur coat out of a window, sure that it is Puddy's.
 Jerry: Carries something that isn't a purse. “It's European!”
 Kramer: Changes his front door so that he can see who is inside his apartment.
 # The Burning
-Jerry: Gets a voice on the phone wrong and hears about “the tractor story”.
-Elaine: Learns that Puddy is religious and thinks she is going to hell.
+Jerry: Gets a voice on the phone wrong and has to bluff about “the tractor story”.
+Elaine: Learns that Puddy is religious, and that he thinks she is going to hell.
 George: Leaves every meeting on a high note.
 Kramer: Acts out gonorrhea for medical students.
 # The Frogger

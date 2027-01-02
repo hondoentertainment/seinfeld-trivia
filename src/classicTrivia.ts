@@ -21,7 +21,7 @@ const CLASSICS: Classic[] = [
   ["storyline", "What does Vandelay Industries supposedly make?", "Latex products", ["Paper goods", "Umbrellas", "Office chairs"]],
   ["storyline", "What is Kramer’s own company called?", "Kramerica Industries", ["Cosmo Corp", "Vandelay Industries", "Kramer & Sons"]],
   ["storyline", "Which garment does Jerry unknowingly agree to wear on the Today show?", "A puffy shirt", ["A fur coat", "A cape", "A leather vest"]],
-  ["storyline", "What does Jerry steal from an elderly woman on the street?", "A marble rye", ["A chocolate babka", "A Pez dispenser", "A bag of cannoli"]],
+  ["storyline", "What does Jerry steal from an elderly woman?", "A marble rye", ["A chocolate babka", "A Pez dispenser", "A bag of cannoli"]],
   ["storyline", "At the bakery, what do Jerry and Elaine settle for after the chocolate babka sells out?", "A cinnamon babka", ["A carrot cake", "Black and white cookies", "A cheesecake"]],
   ["storyline", "What does Elaine hoard after her favorite brand is taken off the market?", "Contraceptive sponges", ["Shampoo", "Lipstick", "Pantyhose"]],
   ["storyline", "Which catalog company does Elaine run while its owner is away in Burma?", "J. Peterman", ["Pendant Publishing", "Kruger Industrial Smoothing", "Doubleday"]],
