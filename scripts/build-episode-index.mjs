@@ -9,6 +9,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const INDEX_URL = "http://www.seinfeldscripts.com/seinfeld-scripts.html";
 
+/** The index page gets these titles wrong. */
+const TITLE_FIXES = { "The Parking Spot": "The Parking Space" };
+
 function parseEpisodes(html) {
   /** @type {Array<{seriesIndex:number, season:number, title:string, airDate:string, scriptUrl:string}>} */
   const episodes = [];
@@ -34,7 +37,8 @@ function parseEpisodes(html) {
     while ((m = rowRe.exec(block)) != null) {
       const seriesIndex = Number(m[1]);
       const rawHref = m[2].trim();
-      const title = m[3].replace(/\s+/g, " ").trim();
+      const listed = m[3].replace(/\s+/g, " ").trim();
+      const title = TITLE_FIXES[listed] ?? listed;
       const airDate = m[4].trim();
       const scriptUrl = new URL(rawHref, INDEX_URL).href;
       episodes.push({
