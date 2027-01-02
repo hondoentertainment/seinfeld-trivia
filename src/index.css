@@ -1098,5 +1098,5 @@ kbd.key-hint {
 
 /* Room to scroll the last buttons clear of the floating message. */
 .app-shell:has(.pwa-update-bar) {
-  padding-bottom: 8rem;
+  padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
 }

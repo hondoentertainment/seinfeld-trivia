@@ -8,9 +8,11 @@ module.exports = {
       /** Vite puts color codes inside the address, so match the word before it. */
       startServerReadyPattern: "Local",
       startServerReadyTimeout: 60_000,
-      numberOfRuns: 1,
+      /** One run on a shared machine swings by 0.1 or more, so judge the middle of three. */
+      numberOfRuns: 3,
     },
     assert: {
+      aggregationMethod: "median",
       assertions: {
         "categories:performance": ["error", { minScore: 0.85 }],
         "categories:accessibility": ["error", { minScore: 0.9 }],
